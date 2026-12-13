@@ -13,8 +13,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Allow PowerShell scripts for setup-python
-        shell: powershell
-        run: Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+        shell: cmd
+        run: powershell -ExecutionPolicy Bypass -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force"
 
       - name: Set up Python
         uses: actions/setup-python@v5
