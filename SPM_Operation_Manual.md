@@ -2,7 +2,7 @@
 
 * **適用對象**：系統維護教師（胡健新老師）及學校技術支援團隊
 * **專案資料夾**：`C:\Users\wowuw\OneDrive\Desktop\SchoolFont`
-* **線上測試與下載網址**：`https://wowuwoo-git.github.io/SchoolFont/`
+* **線上測試與下載網址**：`https://spmfont.wowuwoo.com/`
 * **適用版本**：`v3.002` 及後續版本
 * **每日工作紀錄**：`work_logs/` 資料夾（`YYYY-MM-DD.md`）持續記錄每次開發與排查歷程，供接續維護或 AI 助手讀取。
 
@@ -120,7 +120,7 @@ py tests\verify_spm_fonts.py
 2. 在左側上方的輸入框（Message）填寫簡短更新記錄（例如：`新增三年級課文多音詞`）。
 3. 點擊藍色 **`Commit`** 按鈕（若出現確認視窗按 `Yes`）。
 4. 按鈕會變成 **`Sync Changes`**（或 `Push`），再點擊一次即可將新字型推送至 GitHub。
-5. 等待約 **1 分鐘**，全校網址 `https://wowuwoo-git.github.io/SchoolFont/` 便會自動載入最新字型。
+5. 等待約 **1 分鐘**，全校網址 `https://spmfont.wowuwoo.com/` 便會自動載入最新字型。
 
 ### 5.2 情境 B：升級至新版本號（例如由 `v3.001` 升至 `v3.002`）
 1. 在 `spm_config.yaml` 將 `version` 改為 `"3.100"` 並執行 `build_spm_jyutping.py`，產出三個 `_v3.100.ttf` 檔案。
@@ -140,7 +140,7 @@ py tests\verify_spm_fonts.py
 
 ### 6.1 全校共用線上測試與下載網址
 只需將以下網址傳送給老師、言語治療師或家長即可使用：
-> 👉 **`https://wowuwoo-git.github.io/SchoolFont/`**
+> 👉 **`https://spmfont.wowuwoo.com/`**
 
 * **Windows 老師**：點擊網頁上方的 **「下載」** 按鈕取得最新 `.ttf` 檔，關閉 Word 後右鍵選「為所有使用者安裝」。
 * **iPhone / iPad 用戶（免安裝字型直接試打）**：

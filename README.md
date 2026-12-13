@@ -3,7 +3,7 @@
 * **開發單位**：匡智紹邦晨輝學校（Hong Chi Shiu Pong Morninghope School）
 * **專案顧問**：校長石偉強博士、言語治療隊
 * **系統開發**：胡健新老師
-* **線上測試與下載網址**：<https://wowuwoo-git.github.io/SchoolFont/>
+* **線上測試與下載網址**：<https://spmfont.wowuwoo.com/>
 
 ---
 

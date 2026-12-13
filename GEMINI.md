@@ -4,7 +4,7 @@ description: SPM粵拼（雙色無聲調）字型系統開發規則：字型建�
 
 # SPM粵拼（雙色無聲調）字型系統 — 專案開發規則
 
-本文件供後續維護與開發 `SchoolFont` 專案時遵循，內容整理自 [build_spm_jyutping.py](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/build_spm_jyutping.py)、[spm_config.yaml](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/spm_config.yaml)、[spm_custom_dict.yaml](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/spm_custom_dict.yaml) 與 [SPM_Jyutping_Documentation.md](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/SPM_Jyutping_Documentation.md)。
+本文件供後續維護與開發 `SPM Font` 專案時遵循，內容整理自 [build_spm_jyutping.py](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/build_spm_jyutping.py)、[spm_config.yaml](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/spm_config.yaml)、[spm_custom_dict.yaml](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/spm_custom_dict.yaml) 與 [SPM_Jyutping_Documentation.md](file:///c:/Users/wowuw/OneDrive/Desktop/SchoolFont/SPM_Jyutping_Documentation.md)。
 
 ---
 

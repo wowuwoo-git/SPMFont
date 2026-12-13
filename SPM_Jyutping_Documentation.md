@@ -3,8 +3,8 @@
 * **開發單位**：匡智紹邦晨輝學校（Hong Chi Shiu Pong Morninghope School）
 * **專案顧問**：校長石偉強博士、言語治療隊
 * **系統開發**：胡健新老師
-* **線上測試與下載平台**：`https://wowuwoo-git.github.io/SchoolFont/`
-* **GitHub 開源倉庫**：`https://github.com/wowuwoo-git/SchoolFont`
+* **線上測試與下載平台**：`https://spmfont.wowuwoo.com/`
+* **GitHub 開源倉庫**：`https://github.com/wowuwoo-git/SPMFont`
 * **文件版本**：`v3.002`
 * **開發與修訂日期**：2026年12月
 
@@ -97,7 +97,7 @@
 4. **擴充多音詞庫上限至 $6,000$ 條**：
    * 完整涵蓋香港中小學與特殊教育科目名稱、$230+$ 條小學核心四字成語、香港特色詞彙與常用語及師生多音姓氏。
 5. **雲端線上測試與字型下載平台（GitHub Pages）**：
-   * 透過 VS Code 連接 GitHub 倉庫並啟用 GitHub Pages，提供全校共用網址 `https://wowuwoo-git.github.io/SchoolFont/`，老師與家長無需傳送大檔即可在電腦、iPhone 及 iPad 上直接試打並下載最新字型；網頁亦提供「切換只讀預覽」與漢字即時換色功能。
+   * 透過 VS Code 連接 GitHub 倉庫並啟用 GitHub Pages，提供全校共用網址 `https://spmfont.wowuwoo.com/`，老師與家長無需傳送大檔即可在電腦、iPhone 及 iPad 上直接試打並下載最新字型；網頁亦提供「切換只讀預覽」與漢字即時換色功能。
 6. **跨平台 iOS / CoreText 相容性優化（`< 64 KB` 精簡 `GSUB` + `rclt` + `GDEF`）**：
    * 針對 Apple CoreText（iPhone／iPad 的 Safari、Chrome 及 Pages）對單一大型 `LookupType 7`（`ExtensionSubst`）查找表較嚴格的限制，將雙字詞依 `(輸入字, 目標字)` 合併為字形類別、三字以上詞組分段拆為多個小查找表，並同時註冊 `rclt` 與 `calt` 特徵及 `GDEF` 表。優化後 `GSUB` 體積由約 $201\text{ KB}$ 縮減至約 $53\text{ KB}$（低於 $64\text{ KB}$ 上限，完全免除 `ExtensionSubst` 包裝），確保 iPhone 與電腦端變音表現一致。
 
@@ -105,7 +105,7 @@
 
 ## 5. 專案資料夾與 GitHub 倉庫檔案結構說明
 
-所有專案檔案均存放於本機 **`C:\Users\wowuw\OneDrive\Desktop\SchoolFont`** 資料夾並同步至 GitHub 倉庫 **`wowuwoo-git/SchoolFont`**：
+所有專案檔案均存放於本機 **`C:\Users\wowuw\OneDrive\Desktop\SchoolFont`** 資料夾並同步至 GitHub 倉庫 **`wowuwoo-git/SPMFont`**：
 
 ### 5.1 核心程式、設定與網頁檔
 * **`spm_config.yaml`**：外觀與系統設定檔（版本號 `3.002`、聲韻母與筆畫預設色碼、詞庫上限 `3000`、粵拼縮放與高度、虛線／中空參數）。
@@ -241,13 +241,13 @@ priority_words:
 ## 9. 線上測試下載網站（GitHub Pages）與跨平台使用教學
 
 ### 9.1 全校共用線上測試與字型下載網頁
-* **正式網址**：`https://wowuwoo-git.github.io/SchoolFont/`
+* **正式網址**：`https://spmfont.wowuwoo.com/`
 * **功能特色**：
   * **最新字型一鍵下載**：網頁上方直接提供實心版、虛線版與中空版 `.ttf` 下載連結。
   * **線上分層書寫試用**：無需安裝字型，直接在網頁輸入文字即可體驗「實心認讀」、「虛線描寫」、「中空軌道」三層模式，並可即時調整字體大小、行距與漢字顏色。
 
 ### 9.2 iPhone / iPad 快速使用方式（免傳大檔、免捷徑）
-1. 在 iPhone 或 iPad 打開 **Safari** 瀏覽器，前往 **`https://wowuwoo-git.github.io/SchoolFont/`**（初次開啟載入字型約需 1–2 秒）。
+1. 在 iPhone 或 iPad 打開 **Safari** 瀏覽器，前往 **`https://spmfont.wowuwoo.com/`**（初次開啟載入字型約需 1–2 秒）。
 2. 點擊 Safari 下方中央的 **「分享（↑）」圖示 ➔ 選擇「加入主畫面」**，即可在桌面建立獨立應用程式圖示，方便學生與家長隨時點擊練習。
 3. 若需要在 iPad 的 Pages 或 Keynote 中使用該字型，可點擊網頁上的下載按鈕取得 `.ttf` 檔，再透過 App Store 免費字型管理工具（如 *iFont* 或 *Fontcase*）安裝描述檔。
 
@@ -258,7 +258,7 @@ priority_words:
 
 ## 10. VS Code 與 GitHub 版本控制及發布規範
 
-本專案已透過 VS Code 連接至 GitHub 公開倉庫（`https://github.com/wowuwoo-git/SchoolFont`），並啟用 GitHub Pages 自動託管 `index.html`：
+本專案已透過 VS Code 連接至 GitHub 公開倉庫（`https://github.com/wowuwoo-git/SPMFont`），並啟用 GitHub Pages 自動託管 `index.html`：
 
 1. **日常詞庫更新推送**：
    * 在 VS Code 修改 `spm_custom_dict.yaml` 並執行 `build_spm_jyutping.py` 後，點擊 VS Code 左側 **Source Control** 圖示 ➔ 輸入簡短更新說明 ➔ 點擊 **Commit** 與 **Sync Changes**，約 1 分鐘後線上網站便會自動同步最新字型。
