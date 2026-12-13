@@ -12,22 +12,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Allow PowerShell scripts for setup-python
+      - name: Show Python
         shell: cmd
-        run: powershell -ExecutionPolicy Bypass -Command "try { Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force } catch {}; exit 0"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+        run: |
+          where python
+          python --version
 
       - name: Install fontTools
-        run: |
-          python -m pip install --upgrade pip
-          pip install fonttools
+        shell: cmd
+        run: python -m pip install fonttools
 
       - name: Audit custom dictionary
+        shell: cmd
         run: python tests/audit_dict.py
 
       - name: Verify committed TTF fonts
+        shell: cmd
         run: python tests/verify_spm_fonts.py
