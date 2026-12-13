@@ -26,7 +26,7 @@ jobs:
       - name: Install fontTools
         shell: cmd
         run: |
-          "%RUNNER_TEMP%\python312\python.exe" -m pip install fonttools
+          "%RUNNER_TEMP%\python312\python.exe" -m pip install fonttools==4.69.1
 
       - name: Audit custom dictionary
         shell: cmd
