@@ -14,7 +14,7 @@ jobs:
 
       - name: Allow PowerShell scripts for setup-python
         shell: cmd
-        run: powershell -ExecutionPolicy Bypass -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force"
+        run: powershell -ExecutionPolicy Bypass -Command "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force -ErrorAction SilentlyContinue"
 
       - name: Set up Python
         uses: actions/setup-python@v5
