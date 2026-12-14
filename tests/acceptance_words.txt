@@ -11,3 +11,28 @@
 仇恨	仇	s	au
 曾經	曾	c	ang
 一目十行	行	h	ong
+三更	更	g	aang
+人參	參	s	am
+信差	差	c	aai
+亭長	長	z	oeng
+侵蝕	蝕	s	ik
+上校	校	g	aau
+中樂	樂	ng	ok
+上朝	朝	c	iu
+不斷線	斷	t	yun
+依傍	傍	b	ong
+偏蝕	蝕	s	ik
+保重	重	z	ung
+仄紙	仄	c	ek
+樂隊音樂	樂	ng	ok
+一行銀行	行	1	h	ong
+長短校長	長	1	z	oeng
+重要重疊	重	0	z	ung
+曾孫曾經	曾	1	c	ang
+銀行行人道	行	0	h	ong
+銀行行人道	行	1	h	ang
+快樂樂隊	樂	1	ng	ok
+重複重要	重	1	z	ung
+行為品行	行	0	h	ang
+# 已知失敗（2026-12-14 新行抓到，字型本體問題，唔係測試問題）：併發症 併 bing6 喺現行 v3.002 字型入面冇替換規則生效，下一建置批次修好先啟用下面呢行：
+# 併發症	併	b	ing

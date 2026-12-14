@@ -61,24 +61,51 @@ def load_two_level_yaml(path: Path) -> dict[str, dict[str, str]]:
     return data
 
 
-def load_acceptance_words(path: Path) -> list[tuple[str, str, str, str]]:
-    rows: list[tuple[str, str, str, str]] = []
+def load_acceptance_words(path: Path) -> list[tuple[str, str, str, str, int | None]]:
+    """Load acceptance rows.
+
+    Legacy 4-field rows (word, char, onset, rime) check every occurrence of
+    the target char in the word: all must be substituted to one glyph.
+    Extended 5-field rows (word, char, occurrence_index, onset, rime) check
+    only the specified 0-based occurrence of the target char, so a word in
+    which the same char carries two different readings can be tested.
+    """
+    rows: list[tuple[str, str, str, str, int | None]] = []
     with path.open("r", encoding="utf-8-sig") as f:
         for line_no, raw_line in enumerate(f, start=1):
             line = raw_line.rstrip("\r\n")
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
             parts = line.split("\t")
-            if len(parts) != 4:
+            if len(parts) == 4:
+                word, ch, onset, rime = parts
+                occ: int | None = None
+            elif len(parts) == 5:
+                word, ch, occ_text, onset, rime = parts
+                try:
+                    occ = int(occ_text)
+                except ValueError:
+                    raise ValueError(
+                        f"{path} line {line_no} occurrence index must be an integer, got {occ_text!r}"
+                    ) from None
+                if occ < 0:
+                    raise ValueError(
+                        f"{path} line {line_no} occurrence index must be >= 0, got {occ}"
+                    )
+            else:
                 raise ValueError(
-                    f"{path} line {line_no} expected 4 tab-separated fields, got {len(parts)}: {line!r}"
+                    f"{path} line {line_no} expected 4 or 5 tab-separated fields, got {len(parts)}: {line!r}"
                 )
-            word, ch, onset, rime = parts
             if len(ch) != 1:
                 raise ValueError(
                     f"{path} line {line_no} target char must be 1 codepoint, got {ch!r}"
                 )
-            rows.append((word, ch, onset, rime))
+            if occ is not None and occ >= word.count(ch):
+                raise ValueError(
+                    f"{path} line {line_no} occurrence index {occ} out of range: "
+                    f"{ch!r} occurs {word.count(ch)} time(s) in {word!r}"
+                )
+            rows.append((word, ch, onset, rime, occ))
     return rows
 
 
@@ -199,7 +226,7 @@ def _check_colr_structure(colr_table, glyph_name: str, onset: str, rime: str) ->
 def verify_font(
     variant_name: str,
     font_path: Path,
-    acceptance_words: list[tuple[str, str, str, str]],
+    acceptance_words: list[tuple[str, str, str, str, int | None]],
 ) -> list[bool]:
     results: list[bool] = []
     exists = font_path.is_file()
@@ -297,7 +324,7 @@ def verify_font(
             lambda: defaultdict(set)
         )
 
-        for word, ch, onset, rime in acceptance_words:
+        for word, ch, onset, rime, occ in acceptance_words:
             if not has_gsub or not has_colr:
                 sim_rows.append(
                     {
@@ -305,6 +332,7 @@ def verify_font(
                         "ch": ch,
                         "onset": onset,
                         "rime": rime,
+                        "occ": occ,
                         "ok": False,
                         "detail": "missing GSUB or COLR table",
                     }
@@ -319,6 +347,7 @@ def verify_font(
                         "ch": ch,
                         "onset": onset,
                         "rime": rime,
+                        "occ": occ,
                         "ok": False,
                         "detail": f"cmap missing chars: {missing_chars}",
                     }
@@ -327,7 +356,11 @@ def verify_font(
 
             in_glyphs = [best_cmap[ord(c)] for c in word]
             out_glyphs = simulate_gsub_lookup6(gsub_table, in_glyphs)
-            target_indices = [idx for idx, c in enumerate(word) if c == ch]
+            all_target_indices = [idx for idx, c in enumerate(word) if c == ch]
+            if occ is None:
+                target_indices = all_target_indices
+            else:
+                target_indices = [all_target_indices[occ]]
 
             substituted_glyphs = [out_glyphs[idx] for idx in target_indices]
             orig_glyph = best_cmap[ord(ch)]
@@ -341,6 +374,7 @@ def verify_font(
                         "ch": ch,
                         "onset": onset,
                         "rime": rime,
+                        "occ": occ,
                         "ok": False,
                         "detail": f"no GSUB substitution ({orig_glyph} -> {substituted_glyphs})",
                     }
@@ -354,6 +388,7 @@ def verify_font(
                         "ch": ch,
                         "onset": onset,
                         "rime": rime,
+                        "occ": occ,
                         "ok": False,
                         "detail": f"inconsistent target glyph within word: {substituted_glyphs}",
                     }
@@ -371,6 +406,7 @@ def verify_font(
                     "ch": ch,
                     "onset": onset,
                     "rime": rime,
+                    "occ": occ,
                     "ok": colr_ok,
                     "orig_glyph": orig_glyph,
                     "out_glyph": out_glyph,
@@ -385,8 +421,12 @@ def verify_font(
             ch = str(row["ch"])
             onset = str(row["onset"])
             rime = str(row["rime"])
+            occ = row.get("occ")
+            label = f"{variant_name} acceptance_{word}_{ch}"
+            if occ is not None:
+                label += f"@{occ}"
             if not row["ok"]:
-                record_check(results, f"{variant_name} acceptance_{word}_{ch}", False, str(row["detail"]))
+                record_check(results, label, False, str(row["detail"]))
                 continue
 
             out_glyph = str(row["out_glyph"])
@@ -407,7 +447,7 @@ def verify_font(
                 f"homophone_group_size={len(same_group_glyphs)}, "
                 f"distinct_from_other_readings={distinct_reading_ok}"
             )
-            record_check(results, f"{variant_name} acceptance_{word}_{ch}", ok, detail)
+            record_check(results, label, ok, detail)
 
     return results
 
