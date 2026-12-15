@@ -23,9 +23,12 @@
     .settings-box .k { font-weight: 600; font-size: 15px; }
     .settings-box .v { font-family: monospace; color: #64748b; font-size: 13px; margin-top: 2px; }
 
-    .spm-svg { width: 1em; height: 1.584em; vertical-align: -0.234em; }
+    .spm-svg { display: inline-block; width: 1em; height: 1.584em; vertical-align: -0.234em; }
+    .spm-picked { display: inline-block; }
+    .spm-sr { font-size: 0; line-height: 0; }
     .spm-marked { border-bottom: 2px dotted #93c5fd; }
     #editorBox.spm-picking .spm-pickable { cursor: pointer; background: rgba(37, 99, 235, 0.07); border-radius: 0.25em; }
+    #editorBox.spm-picking .spm-wseg-p { cursor: pointer; background: rgba(37, 99, 235, 0.07); border-radius: 0.25em; }
     @media print { .spm-marked { border-bottom: none; } #spmSheetWrap { display: none !important; } }
   </style>
 </head>
@@ -451,6 +454,17 @@
     var walker = document.createTreeWalker(editorBox, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
+      var pinHost = null;
+      if (node.parentElement && node.parentElement.closest) pinHost = node.parentElement.closest("[data-spm-ch]");
+      if (pinHost) {
+        if (remaining <= node.length) {
+          var rp = document.createRange(); rp.setStartAfter(pinHost); rp.collapse(true);
+          var sp = window.getSelection(); sp.removeAllRanges(); sp.addRange(rp);
+          return;
+        }
+        remaining -= node.length;
+        continue;
+      }
       if (remaining <= node.length) {
         var range = document.createRange();
         range.setStart(node, remaining); range.collapse(true);
@@ -465,7 +479,7 @@
         var nxt = probe.nextSibling;
         if (!nxt && parent && parent !== editorBox) { probe = parent; parent = parent.parentNode; continue; }
         if (!nxt) break;
-        if (nxt.nodeName === "BR" || (nxt.nodeType === 1 && nxt.hasAttribute && nxt.hasAttribute("data-spm-ch"))) {
+        if (nxt.nodeName === "BR") {
           if (remaining === 1) {
             var r2 = document.createRange(); r2.setStartAfter(nxt); r2.collapse(true);
             var s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r2); return;
@@ -591,7 +605,8 @@
   }
   function pickedSpan(ch, reading, markers) {
     var svg = svgFor(ch, reading);
-    return '<span class="spm-picked' + (markers ? " spm-marked" : "") + '" data-spm-ch="' + esc(ch) + '" data-spm-reading="' + esc(reading) + '" contenteditable="false">' + (svg || esc(ch)) + "</span>";
+    if (!svg) return esc(ch);
+    return '<span class="spm-picked' + (markers ? " spm-marked" : "") + '" data-spm-ch="' + esc(ch) + '" data-spm-reading="' + esc(reading) + '" contenteditable="false"><span class="spm-sr">' + esc(ch) + "</span>" + svg + "</span>";
   }
   function renderHtml(text, pickMode, markers) {
     var out = "", i = 0, n = text.length;
@@ -599,6 +614,22 @@
       var ch = text[i];
       if (ch === "\n") { out += "<br>"; i++; continue; }
       if (pickMode) {
+        var wmap = buildWordReadings();
+        var wmatched = null;
+        var wmax = Math.min(state.maxWordLen, n - i);
+        for (var wlen = wmax; wlen >= 2; wlen--) {
+          var wcand = text.substr(i, wlen);
+          if (wcand.indexOf("\n") >= 0) break;
+          var wHasMod = false;
+          for (var wk = 0; wk < wlen; wk++) if (state.mods.has(i + wk)) { wHasMod = true; break; }
+          if (!wHasMod && wmap[wcand]) { wmatched = wcand; break; }
+        }
+        if (wmatched) {
+          var wPick = false;
+          for (var wj = 0; wj < wmatched.length; wj++) if (state.index && state.index[text[i + wj]]) { wPick = true; break; }
+          out += '<span class="spm-wseg' + (wPick ? " spm-wseg-p" : "") + '" data-start="' + i + '">' + esc(wmatched) + "</span>";
+          i += wmatched.length; continue;
+        }
         var mod = state.mods.get(i);
         var pickable = !!(state.index && state.index[ch]);
         out += '<span class="spm-ch' + (pickable ? " spm-pickable" : "") + '" data-i="' + i + '">' + (mod ? pickedSpan(ch, mod, true) : esc(ch)) + "</span>";
@@ -792,9 +823,27 @@
 
   editorBox.addEventListener("click", function (e) {
     if (!state.pickMode) return;
-    var span = e.target.closest ? e.target.closest(".spm-pickable") : null;
-    if (!span) return;
-    openSheet(parseInt(span.getAttribute("data-i"), 10));
+    var t = e.target;
+    var span = t.closest ? t.closest(".spm-pickable") : null;
+    if (span) { openSheet(parseInt(span.getAttribute("data-i"), 10)); return; }
+    var wseg = t.closest ? t.closest(".spm-wseg") : null;
+    if (!wseg) return;
+    var start = parseInt(wseg.getAttribute("data-start"), 10);
+    var wlen = wseg.textContent.length;
+    var idx = null;
+    if (typeof document.caretRangeFromPoint === "function" && typeof e.clientX === "number") {
+      var r = document.caretRangeFromPoint(e.clientX, e.clientY);
+      if (r && wseg.contains(r.startContainer) && r.startContainer.nodeType === 3) {
+        idx = start + Math.min(r.startOffset, wlen - 1);
+      }
+    }
+    if (idx === null || !(state.index && state.index[state.text[idx]])) {
+      idx = null;
+      for (var k = 0; k < wlen; k++) {
+        if (state.index && state.index[state.text[start + k]]) { idx = start + k; break; }
+      }
+    }
+    if (idx !== null) openSheet(idx);
   });
 
   /* ---------- copy / cut: restore plain characters ---------- */
