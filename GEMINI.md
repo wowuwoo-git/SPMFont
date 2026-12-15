@@ -33,6 +33,7 @@ description: SPM粵拼（雙色無聲調）字型系統開發規則：字型建�
 - `.github/workflows/verify-fonts.yml`：GitHub Actions CI 工作流程（push/PR 時執行 `verify_spm_fonts.py` 驗證已提交 `.ttf`）。
 - `work_logs/`：每日開發工作紀錄資料夾（`README.md` 與 `YYYY-MM-DD.md`），記錄排查過程、建置數據與後續備忘，供 AI 助手接續工作時優先讀取。
 - `SPM粵拼文字測試.docx`：Word 字型實測文件。
+- `variants/v3.003/`：「異音自由選」圖樣數據（每套字型一份 `<font>.index.json` 索引 + 分片 `<font>/c<n>.json`，共 61 份）；來源是已發布字型的 COLR 圖層導出，536 組異音 + 491 組預設讀音圖樣已逐組像素比對全過。揀讀音模組以 inline script 形式同時存在於 `index.html` 與 `SPM_Jyutping_Tool.html`，兩份檔案必須保持逐字節一致，改一處要同步另一份。
 
 ### 1.4 建置產出與 `.gitignore` 排除項目
 - 產出字型（以 `spm_config.yaml` 的 `project.version` 命名，目前為 `v3.003`）：
@@ -122,6 +123,7 @@ TrueType / OpenType 單一字型檔案硬性上限為 **65,535 個 glyphs**。�
   3. 將舊版 `.ttf` 移入 `版本字型檔/`，並同步更新 `index.html`、`README.md` 中的下載檔名與版本顯示。
   4. Windows 覆蓋安裝前須關閉所有 Word / PowerPoint / 瀏覽器，建議先執行 `徹底清除所有戶口SPM字體工具.bat` 後再「為所有使用者安裝」新版字型。
 - **每日開發紀錄（`work_logs/`）**：每次完成問題排查、程式調整或建置發布後，請讀取並在 `work_logs/YYYY-MM-DD.md` 記錄當天工作與驗證結果，並視需要更新 `work_logs/README.md` 索引。
+- **純網頁功能不升字型版本號**：只改網頁（字型 `.ttf` 本體沒有改動）的功能發布，版本號維持不變，避免網頁顯示的版本號與下載檔名、字型內部版本對不上（先例：2026-12-16「異音自由選」上線，健新決定維持 `v3.003`）。
 
 ---
 
