@@ -114,7 +114,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 mb-3">
-          <button type="button" id="spmVpToggle" class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">改讀音</button>
+          <button type="button" id="spmVpToggle" class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">更改讀音</button>
           <span id="spmVpStatus" class="hidden text-xs font-medium text-slate-500"></span>
           <button type="button" id="spmVpReset" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 rounded cursor-pointer">還原全部</button>
         </div>
@@ -124,7 +124,7 @@
       </main>
 
       <section id="cleanCard" class="hidden bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80 mx-auto w-full">
-        <div class="text-base font-medium text-slate-600 mb-2">冇標記顯示（方便截圖）</div>
+        <div class="text-base font-medium text-slate-600 mb-2">無標記顯示（方便截圖）</div>
         <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-10">
           <div id="cleanBox" class="spm-jyutping-text outline-none" style="min-height: 0;"></div>
         </div>
@@ -195,12 +195,12 @@
 
   <div id="spmSheetWrap" class="fixed inset-0 z-50 hidden">
     <div id="spmSheetBackdrop" class="absolute inset-0 bg-black/40"></div>
-    <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-xl p-5 pb-8 max-h-[75vh] overflow-y-auto">
-      <div class="max-w-2xl mx-auto">
+    <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-xl p-4 pb-5 max-h-[60vh] overflow-y-auto">
+      <div class="max-w-xl mx-auto">
         <div id="spmSheetTitle" class="text-lg font-semibold text-slate-800"></div>
         <div id="spmSheetList" class="space-y-2 mt-3"></div>
-        <button type="button" id="spmApplyAll" class="hidden w-full mt-3 px-4 py-3.5 rounded-2xl bg-emerald-600 text-white text-base font-semibold cursor-pointer disabled:opacity-60"></button>
-        <button type="button" id="spmSheetDone" class="w-full mt-3 px-4 py-3.5 rounded-2xl bg-slate-800 text-white text-base font-semibold cursor-pointer">完成</button>
+        <button type="button" id="spmApplyAll" class="hidden w-full mt-3 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-base font-semibold cursor-pointer disabled:opacity-60"></button>
+        <button type="button" id="spmSheetDone" class="w-full mt-3 px-4 py-2.5 rounded-2xl bg-slate-800 text-white text-base font-semibold cursor-pointer">完成</button>
       </div>
     </div>
   </div>
@@ -665,10 +665,10 @@
   function syncStatus() {
     if (!statusEl) return;
     if (state.pickMode) {
-      statusEl.textContent = "改讀音模式：㩒有異音嘅字嚟揀讀音" + (state.mods.size ? "（已改 " + state.mods.size + " 隻字）" : "");
+      statusEl.textContent = "更改讀音模式：按有異音的字以選擇讀音" + (state.mods.size ? "（已更改 " + state.mods.size + " 個字）" : "");
       statusEl.classList.remove("hidden");
     } else if (state.mods.size) {
-      statusEl.textContent = "已改 " + state.mods.size + " 隻字";
+      statusEl.textContent = "已更改 " + state.mods.size + " 個字";
       statusEl.classList.remove("hidden");
     } else statusEl.classList.add("hidden");
     if (resetBtn) resetBtn.classList.toggle("hidden", !state.mods.size);
@@ -752,7 +752,7 @@
     var idx = state.index && state.index[ch];
     if (!idx) return;
     state.sheetFor = i; state.sheetReading = null;
-    sheetTitle.innerHTML = "「" + esc(ch) + "」揀讀音";
+    sheetTitle.innerHTML = "「" + esc(ch) + "」選擇讀音";
     renderSheetList();
     applyAllBtn.classList.add("hidden");
     sheetWrap.classList.remove("hidden");
@@ -764,8 +764,8 @@
     sheetList.innerHTML = "";
     var auto = document.createElement("button");
     auto.type = "button";
-    auto.className = "w-full flex items-center justify-between gap-3 px-4 py-4 rounded-2xl border text-left cursor-pointer " + (!modded ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
-    auto.innerHTML = '<span><span class="text-xl font-semibold text-slate-800">自動</span><span class="block text-sm text-slate-500 mt-0.5">跟字型自己按詞組揀，唔釘死</span></span>' + (!modded ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">而家係自動</span>' : "");
+    auto.className = "w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border text-left cursor-pointer " + (!modded ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
+    auto.innerHTML = '<span><span class="text-lg font-semibold text-slate-800">自動</span><span class="block text-sm text-slate-500 mt-0.5">由字型按詞組自動選擇，不作固定</span></span>' + (!modded ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前為自動</span>' : "");
     auto.addEventListener("click", function () {
       state.mods.delete(state.sheetFor);
       state.sheetReading = null;
@@ -778,9 +778,9 @@
     entries.forEach(function (en) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "w-full flex items-center justify-between gap-3 px-4 py-4 rounded-2xl border text-left cursor-pointer " + (en.reading === cur ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
+      b.className = "w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border text-left cursor-pointer " + (en.reading === cur ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
       var ex = en.example ? "例詞：" + en.example : "單字讀音";
-      b.innerHTML = '<span><span class="text-xl font-semibold text-slate-800">' + esc(en.reading) + '</span><span class="block text-sm text-slate-500 mt-0.5">' + esc(ex) + (en.isDefault ? "（預設讀音）" : "") + '</span></span>' + (en.reading === cur ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">而家用緊</span>' : "");
+      b.innerHTML = '<span><span class="text-lg font-semibold text-slate-800">' + esc(en.reading) + '</span><span class="block text-sm text-slate-500 mt-0.5">' + esc(ex) + (en.isDefault ? "（預設讀音）" : "") + '</span></span>' + (en.reading === cur ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前使用</span>' : "");
       b.addEventListener("click", function () { choose(en.reading); });
       sheetList.appendChild(b);
     });
@@ -793,7 +793,7 @@
       state.sheetReading = reading;
       afterPick();
       renderSheetList();
-      applyAllBtn.textContent = "全文相同嗰隻字都用呢個讀音（" + reading + "）";
+      applyAllBtn.textContent = "全文相同的字都使用此讀音（" + reading + "）";
       applyAllBtn.disabled = false;
       applyAllBtn.classList.remove("hidden");
     });
