@@ -72,8 +72,7 @@
             <button type="button" onclick="setPreset('school')" class="px-3.5 py-2 text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">測試文字（學校簡介）</button>
             <button type="button" onclick="setPreset('idioms')" class="px-3.5 py-2 text-sm font-medium rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition cursor-pointer">測試文字（四字成語）</button>
             <button type="button" onclick="setPreset('hk')" class="px-3.5 py-2 text-sm font-medium rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer">測試文字（香港特色詞彙與同字異音）</button>
-            <button type="button" onclick="setPreset('surnames')" class="px-3.5 py-2 text-sm font-medium rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 transition cursor-pointer">測試文字（多音姓氏）</button>
-            <button type="button" onclick="setPreset('heteronym')" class="px-3.5 py-2 text-sm font-medium rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 transition cursor-pointer">測試文字（多音詞）</button>
+            <button type="button" onclick="setPreset('surnamesHeteronym')" class="px-3.5 py-2 text-sm font-medium rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 transition cursor-pointer">測試文字（多音姓氏及多音詞）</button>
             <button type="button" onclick="setPreset('cantonese')" class="px-3.5 py-2 text-sm font-medium rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition cursor-pointer">測試文字（粵語口語詞彙）</button>
           </div>
         </div>
@@ -215,6 +214,7 @@
       heteronym: "銀行、旅行、行人、銀行行人\n音樂、樂隊、快樂、樂團\n校長、長大、量度、重視\n星期、奇怪、其實、宿舍\n乾隆、乾坤、仇恨、仇敵\n廚師、命大、生活費、生日\n呢種、秘密、行行出狀元\n水滸傳、行長、行業、樂器",
       cantonese: "喺、呢度、睇書、唔使\n嘢、咁、佢哋、飲茶\n食飯、瞓覺、返工、放工\n屋企、街市、買餸、煮飯\n巴士、地鐵、搭車、行街\n唔該、多謝、早晨、拜拜\n靚仔、靚女、開心、唔開心\n冇問題、乜嘢、點解、幾多\n傾偈、講嘢、聽歌、唱歌\n返學、放學、做功課、打機"
     };
+    PRESETS.surnamesHeteronym = PRESETS.surnames + "\n" + PRESETS.heteronym;
     const MODE_DEFAULT_COLORS = { solid: "#232323", dotted: "#526680", hollow: "#475569" };
     const editorBox = document.getElementById("editorBox");
     const SPM_WORD_SET = new Set(typeof SPM_VARIANT_WORDS !== "undefined" ? SPM_VARIANT_WORDS : []);
