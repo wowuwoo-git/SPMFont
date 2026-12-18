@@ -132,6 +132,7 @@
 * **`SPMJyutping_Solid_v3.003.ttf`**：實心認讀版字型（約 $10.2\text{ MB}$）。
 * **`SPMJyutping_Dotted_v3.003.ttf`**：虛線描寫版字型（約 $40.1\text{ MB}$）。
 * **`SPMJyutping_Hollow_v3.003.ttf`**：中空軌道版字型（約 $14.2\text{ MB}$）。
+* **`colloquial_data.js`**：讀音分類數據（`SPM_COLLOQUIAL`），由 `spm_custom_dict.yaml` 的 `reading_classifications` 節產生，供試打頁「俗讀自動提示」、揀讀音標籤及查閱頁清單共用。
 * **`SPM_Jyutping_iOS_Offline_v3.003.html`**：內嵌三套字型 Base64 編碼的 iPhone／iPad 單一離線網頁檔（約 $172\text{ MB}$，已由 `.gitignore` 排除上傳至 GitHub）。
 
 ---
@@ -219,6 +220,18 @@ priority_words:
    radical_styles:
      米旁: [0.94, 0, 0.06, 0.35, 0.38, 0.94]  # 微調左右偏旁水平佔比避免相碰
    ```
+
+### 7.4 新增俗讀分類（`spm_custom_dict.yaml` 的 `reading_classifications` 節）
+
+逐詞標示某字在某詞中的自動讀音屬俗讀／自然讀音／約定俗成及其標準讀音，格式為：
+
+```yaml
+reading_classifications:
+  澆水: [0, hiu1, giu1, 俗讀]
+  過塑: [1, sok3, sou3, 俗讀]
+```
+
+欄位依次為：字在詞中的位置（由 0 起）、俗讀（連聲調）、標準讀音（連聲調）、分類。加入規則（硬性）：必須逐組查考《廣州話正音字典》標記定案才可加入，未查證不入。改完後執行 `python build_colloquial_data.py` 重新產生 `colloquial_data.js`（完整建置 `build_spm_jyutping.py` 亦會自動產生同一檔案）；`tests/audit_dict.py` 第 [8] 項會核對每條分類與 `settings_data.js` 的實際讀音、位置及標準讀音是否吻合，不符即報錯。
 
 ---
 
