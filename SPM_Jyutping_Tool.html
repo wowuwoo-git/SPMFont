@@ -39,8 +39,8 @@
         <span class="inline-flex items-center text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">匡智紹邦晨輝學校 開發</span>
         <span class="inline-flex items-center text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">最新版本 v3.003 <span class="ml-1 rounded bg-amber-100 text-amber-700 px-1.5 py-0.5 text-xs font-semibold align-middle">beta 測試版</span></span>
         <span class="ml-auto flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 px-3.5 py-2 rounded-xl">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#FF0000]"></span><span>聲母</span>
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#008B8B] ml-2"></span><span>韻母</span>
+          <span class="inline-flex items-center gap-2 cursor-pointer" title="聲母顏色：#FF0000" onclick="this.querySelector('.spm-code').classList.toggle('hidden')"><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#FF0000]"></span><span>聲母</span><span class="spm-code hidden font-mono text-slate-500">#FF0000</span></span>
+          <span class="inline-flex items-center gap-2 cursor-pointer ml-2" title="韻母顏色：#008B8B" onclick="this.querySelector('.spm-code').classList.toggle('hidden')"><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#008B8B]"></span><span>韻母</span><span class="spm-code hidden font-mono text-slate-500">#008B8B</span></span>
         </span>
       </div>
       <h1 class="text-xl sm:text-3xl font-bold text-slate-900 tracking-tight">SPM粵拼（雙色無聲調）字型下載及線上即時生成工具</h1>
@@ -51,7 +51,7 @@
     <nav class="flex gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
       <button type="button" id="tab-generate" onclick="showTab('generate')" class="tab-btn active flex-1 px-4 py-2.5 text-sm sm:text-base font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">即時生成</button>
       <button type="button" id="tab-download" onclick="showTab('download')" class="tab-btn flex-1 px-4 py-2.5 text-sm sm:text-base font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">字體下載</button>
-      <button type="button" id="tab-settings" onclick="showTab('settings')" class="tab-btn flex-1 px-4 py-2.5 text-sm sm:text-base font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">設定檔</button>
+      <button type="button" id="tab-settings" onclick="showTab('settings')" class="tab-btn flex-1 px-4 py-2.5 text-sm sm:text-base font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">查閱自訂讀音與詞組</button>
     </nav>
 
     <!-- 即時生成 -->
@@ -163,7 +163,7 @@
         <h2 class="text-base font-bold text-slate-800">注意事項 Q&amp;A</h2>
         <p><strong>Q：Word 入面點解冇變音？</strong><br />A：請確認已啟用 OpenType 上下文替代功能，並確保同字異音詞組在同一行、詞組中間沒有換行或空格分隔。</p>
         <p><strong>Q：拼音點解冇聲調？</strong><br />A：本字型為無聲調設計，方便初學者先辨認聲母與韻母結構。</p>
-        <p><strong>Q：有啲字讀音同我預期唔同？</strong><br />A：本字型自訂了一批日常自然讀音與變音（地名、姓氏、口語詞），個別詞語以日常慣用為準；可在「設定檔」分頁查閱自訂讀音清單。</p>
+        <p><strong>Q：有啲字讀音同我預期唔同？</strong><br />A：本字型自訂了一批日常自然讀音與變音（地名、姓氏、口語詞），個別詞語以日常慣用為準；可在「查閱自訂讀音與詞組」分頁查閱自訂讀音清單。</p>
         <p><strong>Q：可否免費使用／商用？</strong><br />A：可以。本字型採用開放授權，免費下載使用，惟須保留授權標示（見頁尾）。</p>
         <p><strong>Q：beta 版係咩意思？</strong><br />A：v3.003 為測試版，讀音與字形仍會持續修訂，歡迎回報錯音或缺字。</p>
       </section>
@@ -174,10 +174,10 @@
       </section>
     </div>
 
-    <!-- 設定檔 -->
+    <!-- 查閱自訂讀音與詞組 -->
     <div id="panel-settings" class="space-y-5 hidden">
       <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
-        <h2 class="text-base font-bold text-slate-800">設定檔：自訂讀音與詞組</h2>
+        <h2 class="text-base font-bold text-slate-800">查閱自訂讀音與詞組</h2>
         <p class="text-sm text-slate-500">以下為本字型的自訂資料，全部列出，方便查詢。拼音連數字為聲調（顯示時不顯示聲調）。</p>
         <p class="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 leading-relaxed"><strong>選用次序：</strong>輸入文字先按詞組變音（自訂詞組讀音優先，其次自動選出的變音詞組，較長詞組先行）；冇命中詞組時用單字預設讀音（自訂單字讀音優先，其次 Rime 詞庫主讀音，補充讀音保底）。</p>
         <input id="settingsSearch" type="search" placeholder="搜尋字、詞或拼音（例如：銀行 / hang）" oninput="renderSettings()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:outline-none text-sm" />
