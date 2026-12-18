@@ -367,7 +367,7 @@
       });
       if (typeof SPM_COLLOQUIAL !== "undefined") {
         const centries = Object.entries(SPM_COLLOQUIAL).filter(([w, arr]) => !q || w.toLowerCase().includes(q) || arr.some(e => (w[e[0]] || "").includes(q) || e[1].includes(q) || e[2].includes(q) || e[3].includes(q)));
-        html += "<div><h3 class='text-sm font-bold text-slate-800 mb-1'>俗讀提示清單（" + centries.length + "）</h3><p class='text-xs text-slate-500 mb-2 leading-relaxed'>以下詞語標示嗰個字，而家自動讀音係俗讀，右邊列返標準讀音。喺試打頁打呢啲詞嗰陣，嗰隻字會自動出標記提醒，可以㩒字改用標準讀音。</p>";
+        html += "<div><h3 class='text-sm font-bold text-slate-800 mb-1'>俗讀提示清單（" + centries.length + "）</h3><p class='text-xs text-slate-500 mb-2 leading-relaxed'>以下詞語標示咗嗰隻字，而家自動讀音係俗讀，右邊列返標準讀音。喺試打頁打呢啲詞嗰陣，嗰隻字會自動出標記提醒，可以㩒字改用標準讀音。</p>";
         if (!centries.length) { html += "<p class='text-xs text-slate-400'>無符合結果</p>"; }
         html += "<div class='settings-grid'>";
         centries.forEach(([w, arr]) => {
@@ -767,7 +767,7 @@
       var parts = [];
       if (state.mods.size) parts.push("已更改 " + state.mods.size + " 個字");
       var fc = flagSet().size;
-      if (fc) parts.push("另有 " + fc + " 個字是俗讀，按字可以更改");
+      if (fc) parts.push("另有 " + fc + " 個字是俗讀，按該字可以更改。");
       if (parts.length) {
         statusEl.textContent = parts.join("；");
         statusEl.classList.remove("hidden");
@@ -997,6 +997,7 @@
   if (typeof window !== "undefined") window.SPM_VP = state; /* test hook */
   wrapVariantWords();
 })();
+
 
 
   </script>
