@@ -194,12 +194,12 @@
 
   <div id="spmSheetWrap" class="fixed inset-0 z-50 hidden">
     <div id="spmSheetBackdrop" class="absolute inset-0 bg-black/40"></div>
-    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl bg-white rounded-t-3xl shadow-xl p-4 pb-5 max-h-[80vh] flex flex-col">
+    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-72 bg-white rounded-t-3xl shadow-xl p-4 pb-5 max-h-[60vh] flex flex-col">
       <div class="flex flex-col min-h-0 w-full">
-        <div id="spmSheetTitle" class="text-lg font-semibold text-slate-800"></div>
+        <div id="spmSheetTitle" class="text-base font-semibold text-slate-800"></div>
         <div id="spmSheetList" class="space-y-2 mt-3 overflow-y-auto min-h-0"></div>
-        <button type="button" id="spmApplyAll" class="hidden w-full mt-3 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-base font-semibold cursor-pointer disabled:opacity-60"></button>
-        <button type="button" id="spmSheetDone" class="w-full mt-3 px-4 py-2.5 rounded-2xl bg-slate-800 text-white text-base font-semibold cursor-pointer">完成</button>
+        <button type="button" id="spmApplyAll" class="hidden w-full mt-3 px-4 py-2 rounded-2xl bg-emerald-600 text-white text-sm font-semibold cursor-pointer disabled:opacity-60"></button>
+        <button type="button" id="spmSheetDone" class="w-full mt-3 px-4 py-2 rounded-2xl bg-slate-800 text-white text-sm font-semibold cursor-pointer">完成</button>
       </div>
     </div>
   </div>
@@ -764,8 +764,8 @@
     sheetList.innerHTML = "";
     var auto = document.createElement("button");
     auto.type = "button";
-    auto.className = "w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border text-left cursor-pointer " + (!modded ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
-    auto.innerHTML = '<span><span class="text-lg font-semibold text-slate-800">自動</span><span class="block text-sm text-slate-500 mt-0.5">由字型按詞組自動選擇，不作固定</span></span>' + (!modded ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前為自動</span>' : "");
+    auto.className = "w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border text-left cursor-pointer " + (!modded ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
+    auto.innerHTML = '<span><span class="text-base font-semibold text-slate-800">自動</span><span class="block text-[13px] text-slate-500 mt-0.5">由字型按詞組自動選擇，不作固定</span></span>' + (!modded ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前為自動</span>' : "");
     auto.addEventListener("click", function () {
       state.mods.delete(state.sheetFor);
       state.sheetReading = null;
@@ -778,9 +778,9 @@
     entries.forEach(function (en) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border text-left cursor-pointer " + (en.reading === cur ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
+      b.className = "w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border text-left cursor-pointer " + (en.reading === cur ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
       var ex = en.example ? "例詞：" + en.example : "單字讀音";
-      b.innerHTML = '<span><span class="text-lg font-semibold text-slate-800">' + esc(en.reading) + '</span><span class="block text-sm text-slate-500 mt-0.5">' + esc(ex) + (en.isDefault ? "（預設讀音）" : "") + '</span></span>' + (en.reading === cur ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前使用</span>' : "");
+      b.innerHTML = '<span><span class="text-base font-semibold text-slate-800">' + esc(en.reading) + '</span><span class="block text-[13px] text-slate-500 mt-0.5">' + esc(ex) + (en.isDefault ? "（預設讀音）" : "") + '</span></span>' + (en.reading === cur ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前使用</span>' : "");
       b.addEventListener("click", function () { choose(en.reading); });
       sheetList.appendChild(b);
     });
