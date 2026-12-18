@@ -27,9 +27,10 @@
     .spm-picked { display: inline-block; }
     .spm-sr { font-size: 0; line-height: 0; }
     .spm-marked { border-bottom: 2px dotted #93c5fd; }
+    .spm-colloq { background-color: #e5e7eb; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: #d97706; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; border-radius: 2px; }
     #editorBox.spm-picking .spm-pickable { cursor: pointer; background: rgba(37, 99, 235, 0.07); border-radius: 0.25em; }
     #editorBox.spm-picking .spm-wseg-p { cursor: pointer; background: rgba(37, 99, 235, 0.07); border-radius: 0.25em; }
-    @media print { .spm-marked { border-bottom: none; } #spmSheetWrap { display: none !important; } }
+    @media print { .spm-marked { border-bottom: none; } .spm-colloq { background: none; text-decoration: none; } #spmSheetWrap { display: none !important; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
@@ -205,6 +206,7 @@
   </div>
   <script src="./variant_words.js"></script>
   <script src="./settings_data.js"></script>
+  <script src="./colloquial_data.js"></script>
   <script>
     const PRESETS = {
       school: "匡智紹邦晨輝學校位於香港東涌，秉持「孩子為先」理念，為智障兒童提供教育及宿舍服務。",
@@ -363,6 +365,17 @@
         html += "</div>";
         html += "</div>";
       });
+      if (typeof SPM_COLLOQUIAL !== "undefined") {
+        const centries = Object.entries(SPM_COLLOQUIAL).filter(([w, arr]) => !q || w.toLowerCase().includes(q) || arr.some(e => (w[e[0]] || "").includes(q) || e[1].includes(q) || e[2].includes(q) || e[3].includes(q)));
+        html += "<div><h3 class='text-sm font-bold text-slate-800 mb-1'>俗讀提示清單（" + centries.length + "）</h3><p class='text-xs text-slate-500 mb-2 leading-relaxed'>以下詞語標示嗰個字，而家自動讀音係俗讀，右邊列返標準讀音。喺試打頁打呢啲詞嗰陣，嗰隻字會自動出標記提醒，可以㩒字改用標準讀音。</p>";
+        if (!centries.length) { html += "<p class='text-xs text-slate-400'>無符合結果</p>"; }
+        html += "<div class='settings-grid'>";
+        centries.forEach(([w, arr]) => {
+          const v = arr.map(e => (w[e[0]] || "") + "：" + e[3] + " " + e[1] + " → 標準讀音 " + e[2]).join("；");
+          html += "<div class='settings-box'><div class='k'>" + spmEscapeHtml(w) + "</div><div class='v'>" + spmEscapeHtml(v) + "</div></div>";
+        });
+        html += "</div></div>";
+      }
       box.innerHTML = html;
     }
   </script>
@@ -379,7 +392,7 @@
     index: null, indexFont: null, loadError: false,
     chunks: {}, chunkPromises: {},
     mods: new Map(), pickMode: false, text: null,
-    sheetFor: -1, sheetReading: null, wordReadings: null, maxWordLen: 4
+    sheetFor: -1, sheetReading: null, wordReadings: null, maxWordLen: 4, classMap: null
   };
   var editorBox = document.getElementById("editorBox");
   var cleanCard = document.getElementById("cleanCard");
@@ -569,6 +582,55 @@
     if (typeof SPM_SETTINGS !== "undefined" && SPM_SETTINGS.overrides && SPM_SETTINGS.overrides[ch]) return "自訂單字讀音";
     return "單字預設讀音";
   }
+  /* ---------- colloquial-reading classifications (SPM_COLLOQUIAL) ---------- */
+  function buildClassMap() {
+    if (state.classMap) return state.classMap;
+    var map = {};
+    if (typeof SPM_COLLOQUIAL !== "undefined") {
+      Object.keys(SPM_COLLOQUIAL).forEach(function (w) {
+        var byPos = {};
+        SPM_COLLOQUIAL[w].forEach(function (e) { byPos[e[0]] = { col: e[1], std: e[2], cls: e[3] }; });
+        map[w] = byPos;
+      });
+    }
+    state.classMap = map;
+    return map;
+  }
+  function classificationAt(i) {
+    var cmap = buildClassMap();
+    if (!Object.keys(cmap).length) return null;
+    var map = buildWordReadings();
+    var text = state.text;
+    var p = 0;
+    while (p < text.length) {
+      var matched = null;
+      var maxTry = Math.min(state.maxWordLen, text.length - p);
+      for (var len = maxTry; len >= 2; len--) {
+        var cand = text.substr(p, len);
+        if (cand.indexOf("\n") >= 0) break;
+        if (map[cand]) { matched = cand; break; }
+      }
+      if (matched) {
+        if (i >= p && i < p + matched.length) {
+          var byPos = cmap[matched];
+          return byPos ? (byPos[i - p] || null) : null;
+        }
+        p += matched.length;
+      } else p++;
+    }
+    return null;
+  }
+  function flagSet() {
+    var set = new Set();
+    if (!state.text) return set;
+    var seg = segmentReadings(state.text);
+    for (var i = 0; i < state.text.length; i++) {
+      if (state.mods.has(i)) continue;
+      var e = classificationAt(i);
+      if (e && seg[i] && tl(seg[i]) === tl(e.col)) set.add(i);
+    }
+    return set;
+  }
   function currentReadingAt(i) {
     if (state.mods.has(i)) return state.mods.get(i);
     var ch = state.text[i];
@@ -632,7 +694,8 @@
     if (!svg) return esc(ch);
     return '<span class="spm-picked' + (markers ? " spm-marked" : "") + '" data-spm-ch="' + esc(ch) + '" data-spm-reading="' + esc(reading) + '" contenteditable="false"><span class="spm-sr">' + esc(ch) + "</span>" + svg + "</span>";
   }
-  function renderHtml(text, pickMode, markers) {
+  function renderHtml(text, pickMode, markers, flags) {
+    var fset = (!pickMode && flags) ? flagSet() : null;
     var out = "", i = 0, n = text.length;
     while (i < n) {
       var ch = text[i];
@@ -670,7 +733,16 @@
         for (var k = 0; k < len; k++) if (state.mods.has(i + k)) { hasMod = true; break; }
         if (!hasMod && SPM_WORD_SET.has(cand)) { matched = cand; break; }
       }
-      if (matched) { out += '<span class="spm-nw">' + esc(matched) + "</span>"; i += matched.length; }
+      if (matched) {
+        var inner = "";
+        for (var mk = 0; mk < matched.length; mk++) {
+          if (fset && fset.has(i + mk)) inner += '<span class="spm-colloq" data-i="' + (i + mk) + '">' + esc(matched[mk]) + "</span>";
+          else inner += esc(matched[mk]);
+        }
+        out += '<span class="spm-nw">' + inner + "</span>";
+        i += matched.length;
+      }
+      else if (fset && fset.has(i)) { out += '<span class="spm-colloq" data-i="' + i + '">' + esc(ch) + "</span>"; i++; }
       else { out += esc(ch); i++; }
     }
     return out;
@@ -684,22 +756,28 @@
     cleanBox.style.lineHeight = editorBox.style.lineHeight;
     cleanBox.style.color = editorBox.style.color;
     document.getElementById("cleanCard").style.maxWidth = document.getElementById("editorCard").style.maxWidth || "";
-    cleanBox.innerHTML = renderHtml(state.text, false, false);
+    cleanBox.innerHTML = renderHtml(state.text, false, false, false);
   }
   function syncStatus() {
     if (!statusEl) return;
     if (state.pickMode) {
       statusEl.textContent = "更改讀音模式：按有異音的字以選擇讀音" + (state.mods.size ? "（已更改 " + state.mods.size + " 個字）" : "");
       statusEl.classList.remove("hidden");
-    } else if (state.mods.size) {
-      statusEl.textContent = "已更改 " + state.mods.size + " 個字";
-      statusEl.classList.remove("hidden");
-    } else statusEl.classList.add("hidden");
+    } else {
+      var parts = [];
+      if (state.mods.size) parts.push("已更改 " + state.mods.size + " 個字");
+      var fc = flagSet().size;
+      if (fc) parts.push("另有 " + fc + " 個字是俗讀，按字可以更改");
+      if (parts.length) {
+        statusEl.textContent = parts.join("；");
+        statusEl.classList.remove("hidden");
+      } else statusEl.classList.add("hidden");
+    }
     if (resetBtn) resetBtn.classList.toggle("hidden", !state.mods.size);
   }
   function refresh() {
     if (state.pickMode) editorBox.innerHTML = renderHtml(state.text, true, true);
-    else if (document.activeElement !== editorBox) editorBox.innerHTML = renderHtml(state.text, false, true);
+    else if (document.activeElement !== editorBox) editorBox.innerHTML = renderHtml(state.text, false, true, true);
     syncCleanBox(); syncStatus();
   }
 
@@ -711,7 +789,7 @@
     if (state.text === null) state.text = newText;
     if (newText !== state.text) { adjustMods(state.text, newText); state.text = newText; }
     if (state.pickMode) { editorBox.innerHTML = renderHtml(state.text, true, true); syncCleanBox(); syncStatus(); return; }
-    var html = renderHtml(state.text, false, true);
+    var html = renderHtml(state.text, false, true, true);
     if (editorBox.innerHTML !== html) {
       var off = caretOffset();
       editorBox.innerHTML = html;
@@ -729,7 +807,7 @@
     toggleBtn.classList.toggle("bg-slate-100", !on);
     toggleBtn.classList.toggle("text-slate-700", !on);
   }
-  function enterPickMode() {
+  function enterPickMode(after) {
     var font = currentMode;
     var need = state.indexFont !== font ? loadIndex(font) : Promise.resolve(state.index);
     need.then(function () {
@@ -738,6 +816,7 @@
       editorBox.classList.add("spm-picking");
       setToggleStyle(); syncStatus();
       editorBox.innerHTML = renderHtml(state.text, true, true);
+      if (after) after();
     }).catch(function () {
       if (statusEl) { statusEl.textContent = "讀音資料載入失敗，請檢查網絡再試"; statusEl.classList.remove("hidden"); }
     });
@@ -785,11 +864,20 @@
     var i = state.sheetFor, ch = state.text[i], idx = state.index[ch];
     var cur = currentReadingAt(i);
     var modded = state.mods.has(i);
+    var clsE = classificationAt(i);
+    function badge(text, cls) { return '<span class="shrink-0 text-xs font-semibold px-2 py-1 rounded-md ' + cls + '">' + esc(text) + "</span>"; }
+    var BADGE_BLUE = "text-blue-700 bg-blue-100", BADGE_AMBER = "text-amber-800 bg-amber-100", BADGE_EMERALD = "text-emerald-800 bg-emerald-100";
     sheetList.innerHTML = "";
     var auto = document.createElement("button");
     auto.type = "button";
     auto.className = "w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border text-left cursor-pointer " + (!modded ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
-    auto.innerHTML = '<span><span class="text-base font-semibold text-slate-800">自動</span><span class="block text-[13px] text-slate-500 mt-0.5">' + esc(autoSourceAt(i)) + '</span></span>' + (!modded ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前為自動</span>' : "");
+    var autoBadges = "";
+    if (!modded) {
+      var ab = badge("目前為自動", BADGE_BLUE);
+      if (clsE && cur && tl(cur) === tl(clsE.col)) ab += badge(clsE.cls, BADGE_AMBER);
+      autoBadges = '<span class="flex flex-col items-end gap-1 shrink-0">' + ab + "</span>";
+    }
+    auto.innerHTML = '<span><span class="text-base font-semibold text-slate-800">自動</span><span class="block text-[13px] text-slate-500 mt-0.5">' + esc(autoSourceAt(i)) + '</span></span>' + autoBadges;
     auto.addEventListener("click", function () {
       state.mods.delete(state.sheetFor);
       state.sheetReading = null;
@@ -804,7 +892,11 @@
       b.type = "button";
       b.className = "w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border text-left cursor-pointer " + (en.reading === cur ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
       var ex = en.example ? "例詞：" + en.example : "單字讀音";
-      b.innerHTML = '<span><span class="text-base font-semibold text-slate-800">' + esc(en.reading) + '</span><span class="block text-[13px] text-slate-500 mt-0.5">' + esc(ex) + (en.isDefault ? "（預設讀音）" : "") + '</span></span>' + (en.reading === cur ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前使用</span>' : "");
+      var eb = "";
+      if (clsE && en.reading === tl(clsE.std)) eb += badge("標準讀音", BADGE_EMERALD);
+      if (clsE && en.reading === tl(clsE.col)) eb += badge(clsE.cls, BADGE_AMBER);
+      if (en.reading === cur) eb += badge("目前使用", BADGE_BLUE);
+      b.innerHTML = '<span><span class="text-base font-semibold text-slate-800">' + esc(en.reading) + '</span><span class="block text-[13px] text-slate-500 mt-0.5">' + esc(ex) + (en.isDefault ? "（預設讀音）" : "") + '</span></span>' + (eb ? '<span class="flex flex-col items-end gap-1 shrink-0">' + eb + "</span>" : "");
       b.addEventListener("click", function () { choose(en.reading); });
       sheetList.appendChild(b);
     });
@@ -846,7 +938,14 @@
   if (doneBtn) doneBtn.addEventListener("click", closeSheet);
 
   editorBox.addEventListener("click", function (e) {
-    if (!state.pickMode) return;
+    if (!state.pickMode) {
+      var cs = e.target.closest ? e.target.closest(".spm-colloq") : null;
+      if (cs) {
+        var ti = parseInt(cs.getAttribute("data-i"), 10);
+        enterPickMode(function () { openSheet(ti); });
+      }
+      return;
+    }
     var t = e.target;
     var span = t.closest ? t.closest(".spm-pickable") : null;
     if (span) { openSheet(parseInt(span.getAttribute("data-i"), 10)); return; }
@@ -898,6 +997,7 @@
   if (typeof window !== "undefined") window.SPM_VP = state; /* test hook */
   wrapVariantWords();
 })();
+
 
   </script>
 </body>
