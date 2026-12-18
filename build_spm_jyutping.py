@@ -2062,6 +2062,13 @@ def build_font():
     with open("settings_data.js", "w", encoding="utf-8") as _sf:
         _sf.write("const SPM_SETTINGS = " + json.dumps(_settings, ensure_ascii=False) + ";\n")
     print("Wrote settings_data.js")
+    _colloquial = {}
+    for _w, _v in _parse_dict_section("reading_classifications").items():
+        _parts = [p.strip() for p in _v.strip().strip("[]").split(",")]
+        _colloquial[_w] = [[int(_parts[0]), _parts[1], _parts[2], _parts[3]]]
+    with open("colloquial_data.js", "w", encoding="utf-8") as _cf:
+        _cf.write("const SPM_COLLOQUIAL = " + json.dumps(_colloquial, ensure_ascii=False) + ";\n")
+    print("Wrote colloquial_data.js")
 
     variants = [
         {

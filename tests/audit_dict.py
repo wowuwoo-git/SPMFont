@@ -461,6 +461,59 @@ def main() -> int:
     print(f"  - chars with 0% default reading: {len(zero_pct_defaults)} {''.join(zero_pct_defaults[:40])}")
     print()
 
+    print("[8] Reading-classification integrity (reading_classifications vs settings_data.js):")
+    classification_issues: list[str] = []
+    settings_path = repo_root / "settings_data.js"
+    classifications = dict_data.get("reading_classifications", {}) or {}
+    if not settings_path.exists():
+        print("  - settings_data.js missing; check skipped")
+    else:
+        import json as _json
+        _raw = settings_path.read_text(encoding="utf-8").strip()
+        _settings = _json.loads(_raw[_raw.index("{"):_raw.rindex("}") + 1])
+        _word_readings: dict[str, list[str]] = {}
+        for _w, _v in (_settings.get("words") or {}).items():
+            _word_readings[_w] = str(_v).split()
+        for _w, _v in (_settings.get("priority") or {}).items():
+            _word_readings[_w] = [p.strip() for p in str(_v).strip().strip("[]").split(",")]
+        _char_readings: dict[str, set[str]] = {}
+        for _ch, _rs in chars_entries.items():
+            _char_readings[_ch] = {jp for jp, _ in _rs}
+        for _ch, _jp in overrides_map.items():
+            _char_readings.setdefault(_ch, set()).add(_jp)
+        for _w, _val in classifications.items():
+            _parts = list(_val) if isinstance(_val, (list, tuple)) else [p.strip() for p in str(_val).strip().strip("[]").split(",")]
+            if len(_parts) != 4:
+                classification_issues.append(f"{_w}: expected 4 fields, got {_val!r}")
+                continue
+            try:
+                _pos = int(str(_parts[0]).strip())
+            except ValueError:
+                classification_issues.append(f"{_w}: bad position {_parts[0]!r}")
+                continue
+            _col, _std, _cls = str(_parts[1]).strip(), str(_parts[2]).strip(), str(_parts[3]).strip()
+            if _w not in _word_readings:
+                classification_issues.append(f"{_w}: word not in settings words/priority")
+                continue
+            _readings = _word_readings[_w]
+            if not (0 <= _pos < len(_w)) or _pos >= len(_readings):
+                classification_issues.append(f"{_w}: position {_pos} out of range")
+                continue
+            if _readings[_pos] != _col:
+                classification_issues.append(f"{_w}: colloquial {_col} != settings reading {_readings[_pos]} at pos {_pos}")
+            _ch = _w[_pos]
+            _std_tl = _std.rstrip("123456")
+            if _std_tl == _col.rstrip("123456"):
+                classification_issues.append(f"{_w}: standard {_std} equals colloquial {_col} (toneless)")
+            if _std not in _char_readings.get(_ch, set()):
+                classification_issues.append(f"{_w}: standard {_std} not a known reading of {_ch}")
+            if _cls not in ("俗讀", "自然讀音", "約定俗成"):
+                classification_issues.append(f"{_w}: unknown classification {_cls}")
+        print(f"  - classification entries: {len(classifications)}, issues: {len(classification_issues)}")
+        for _issue in classification_issues:
+            print(f"    ! {_issue}")
+    print()
+
     has_issues = bool(
         syllable_mismatches
         or zero_pct_defaults
@@ -470,6 +523,7 @@ def main() -> int:
         or compound_missing_in_ttf
         or missing_pw_chars
         or tw_missing
+        or classification_issues
     )
     print()
     print(f"Audit completed. Integrity issues found: {'YES' if has_issues else 'NO'}")
