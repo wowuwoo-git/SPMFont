@@ -545,6 +545,30 @@
     }
     return out;
   }
+  function autoSourceAt(i) {
+    var map = buildWordReadings();
+    var text = state.text;
+    var p = 0;
+    while (p < text.length) {
+      var matched = null;
+      var maxTry = Math.min(state.maxWordLen, text.length - p);
+      for (var len = maxTry; len >= 2; len--) {
+        var cand = text.substr(p, len);
+        if (cand.indexOf("\n") >= 0) break;
+        if (map[cand]) { matched = cand; break; }
+      }
+      if (matched) {
+        if (i >= p && i < p + matched.length) {
+          if (typeof SPM_SETTINGS !== "undefined" && SPM_SETTINGS.priority && SPM_SETTINGS.priority[matched]) return "自訂詞組讀音";
+          return "詞組預設讀音";
+        }
+        p += matched.length;
+      } else p++;
+    }
+    var ch = text[i];
+    if (typeof SPM_SETTINGS !== "undefined" && SPM_SETTINGS.overrides && SPM_SETTINGS.overrides[ch]) return "自訂單字讀音";
+    return "單字預設讀音";
+  }
   function currentReadingAt(i) {
     if (state.mods.has(i)) return state.mods.get(i);
     var ch = state.text[i];
@@ -765,7 +789,7 @@
     var auto = document.createElement("button");
     auto.type = "button";
     auto.className = "w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border text-left cursor-pointer " + (!modded ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
-    auto.innerHTML = '<span><span class="text-base font-semibold text-slate-800">自動</span><span class="block text-[13px] text-slate-500 mt-0.5">詞組預設讀音</span></span>' + (!modded ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前為自動</span>' : "");
+    auto.innerHTML = '<span><span class="text-base font-semibold text-slate-800">自動</span><span class="block text-[13px] text-slate-500 mt-0.5">' + esc(autoSourceAt(i)) + '</span></span>' + (!modded ? '<span class="shrink-0 text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded-md">目前為自動</span>' : "");
     auto.addEventListener("click", function () {
       state.mods.delete(state.sheetFor);
       state.sheetReading = null;
