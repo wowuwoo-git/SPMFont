@@ -695,7 +695,7 @@
     return '<span class="spm-picked' + (markers ? " spm-marked" : "") + '" data-spm-ch="' + esc(ch) + '" data-spm-reading="' + esc(reading) + '" contenteditable="false"><span class="spm-sr">' + esc(ch) + "</span>" + svg + "</span>";
   }
   function renderHtml(text, pickMode, markers, flags) {
-    var fset = (!pickMode && flags) ? flagSet() : null;
+    var fset = null; /* editor shows no automatic colloquial marks (2026-12-20 ruling): only user-changed readings are marked */
     var out = "", i = 0, n = text.length;
     while (i < n) {
       var ch = text[i];
@@ -734,22 +734,17 @@
         if (!hasMod && SPM_WORD_SET.has(cand)) { matched = cand; break; }
       }
       if (matched) {
-        var inner = "";
-        for (var mk = 0; mk < matched.length; mk++) {
-          if (fset && fset.has(i + mk)) inner += '<span class="spm-colloq" data-i="' + (i + mk) + '">' + esc(matched[mk]) + "</span>";
-          else inner += esc(matched[mk]);
-        }
+        var inner = esc(matched);
         out += '<span class="spm-nw">' + inner + "</span>";
         i += matched.length;
       }
-      else if (fset && fset.has(i)) { out += '<span class="spm-colloq" data-i="' + i + '">' + esc(ch) + "</span>"; i++; }
       else { out += esc(ch); i++; }
     }
     return out;
   }
   function syncCleanBox() {
     if (!cleanCard) return;
-    if (!state.mods.size && !flagSet().size) { cleanCard.classList.add("hidden"); return; }
+    if (!state.mods.size) { cleanCard.classList.add("hidden"); return; }
     cleanCard.classList.remove("hidden");
     cleanBox.style.fontFamily = editorBox.style.fontFamily || currentFontFamily;
     cleanBox.style.fontSize = editorBox.style.fontSize;
@@ -767,7 +762,7 @@
       var parts = [];
       if (state.mods.size) parts.push("已更改 " + state.mods.size + " 個字");
       var fc = flagSet().size;
-      if (fc) parts.push("另有 " + fc + " 個字是俗讀，按該字可以更改。");
+      if (fc) parts.push("另有 " + fc + " 個字是俗讀，開啟改讀音模式可以更改。");
       if (parts.length) {
         statusEl.textContent = parts.join("；");
         statusEl.classList.remove("hidden");
@@ -949,14 +944,7 @@
   if (doneBtn) doneBtn.addEventListener("click", closeSheet);
 
   editorBox.addEventListener("click", function (e) {
-    if (!state.pickMode) {
-      var cs = e.target.closest ? e.target.closest(".spm-colloq") : null;
-      if (cs) {
-        var ti = parseInt(cs.getAttribute("data-i"), 10);
-        enterPickMode(function () { openSheet(ti); });
-      }
-      return;
-    }
+    if (!state.pickMode) return;
     var t = e.target;
     var span = t.closest ? t.closest(".spm-pickable") : null;
     if (span) { openSheet(parseInt(span.getAttribute("data-i"), 10)); return; }
