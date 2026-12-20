@@ -762,7 +762,7 @@
       var parts = [];
       if (state.mods.size) parts.push("已更改 " + state.mods.size + " 個字");
       var fc = flagSet().size;
-      if (fc) parts.push("另有 " + fc + " 個字是俗讀，開啟更改讀音模式可以更改。");
+      if (fc) parts.push("另有 " + fc + " 個字是俗讀，開啟改讀音模式可以更改。");
       if (parts.length) {
         statusEl.textContent = parts.join("；");
         statusEl.classList.remove("hidden");
