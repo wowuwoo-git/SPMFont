@@ -273,7 +273,7 @@
       editorBox.innerHTML = html;
       spmRestoreCaret(offset);
     }
-    function scheduleWrap() { clearTimeout(spmWrapTimer); spmWrapTimer = setTimeout(wrapVariantWords, 350); }
+    function scheduleWrap() { clearTimeout(spmWrapTimer); spmWrapTimer = setTimeout(wrapVariantWords, 120); }
     editorBox.addEventListener("compositionstart", () => { spmComposing = true; });
     editorBox.addEventListener("compositionend", () => { spmComposing = false; scheduleWrap(); });
     editorBox.addEventListener("input", () => { if (!spmComposing) scheduleWrap(); });
@@ -890,7 +890,7 @@
     entries.forEach(function (en) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border text-left cursor-pointer " + (en.reading === cur ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
+      b.className = "w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl border text-left cursor-pointer " + (modded && en.reading === cur ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white hover:bg-slate-50");
       var ex = en.example ? "例詞：" + en.example : "單字讀音";
       var eb = "";
       if (clsE && en.reading === tl(clsE.std)) eb += badge("標準讀音", BADGE_EMERALD);
@@ -934,6 +934,17 @@
   function closeSheet() { if (sheetWrap) sheetWrap.classList.add("hidden"); state.sheetFor = -1; }
   var backdrop = document.getElementById("spmSheetBackdrop");
   if (backdrop) backdrop.addEventListener("click", closeSheet);
+  /* Keep pin/flag bookkeeping in step with EVERY edit, not only the
+     page's debounced re-render: if the user clears the editor and retypes
+     the same text inside the debounce window, the debounced pass sees no
+     change and stale pins survive (UX acceptance E, 2026-12-20). */
+  editorBox.addEventListener("input", function () {
+    if (typeof spmComposing !== "undefined" && spmComposing) return;
+    var newText = extractText();
+    if (state.text === null) { state.text = newText; return; }
+    if (newText !== state.text) { adjustMods(state.text, newText); state.text = newText; }
+    syncStatus(); syncCleanBox();
+  });
   var doneBtn = document.getElementById("spmSheetDone");
   if (doneBtn) doneBtn.addEventListener("click", closeSheet);
 
