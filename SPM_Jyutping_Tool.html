@@ -749,7 +749,7 @@
   }
   function syncCleanBox() {
     if (!cleanCard) return;
-    if (!state.mods.size) { cleanCard.classList.add("hidden"); return; }
+    if (!state.mods.size && (state.pickMode || !flagSet().size)) { cleanCard.classList.add("hidden"); return; }
     cleanCard.classList.remove("hidden");
     cleanBox.style.fontFamily = editorBox.style.fontFamily || currentFontFamily;
     cleanBox.style.fontSize = editorBox.style.fontSize;
