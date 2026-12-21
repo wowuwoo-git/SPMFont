@@ -1203,7 +1203,14 @@
   function refreshVoices() {
     if (!hasTTS) { setStatus(noVoiceLine()); return; }
     var vs = speechSynthesis.getVoices();
-    zhVoices = vs.filter(function (v) { return /^(yue|zh)/i.test(v.lang || ""); });
+    var seenV = {};
+    zhVoices = vs.filter(function (v) {
+      if (!/^(yue|zh)/i.test(v.lang || "")) return false;
+      var key = v.name + "|" + (v.lang || ""); /* some devices list the same voice twice */
+      if (seenV[key]) return false;
+      seenV[key] = true;
+      return true;
+    });
     var keep = voice ? voice.name : "";
     voiceSel.innerHTML = "";
     if (!zhVoices.length) {
