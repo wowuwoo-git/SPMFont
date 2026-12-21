@@ -34,6 +34,7 @@ description: SPM粵拼（雙色無聲調）字型系統開發規則：字型建�
 - `work_logs/`：每日開發工作紀錄資料夾（`README.md` 與 `YYYY-MM-DD.md`），記錄排查過程、建置數據與後續備忘，供 AI 助手接續工作時優先讀取。
 - `SPM粵拼文字測試.docx`：Word 字型實測文件。
 - `variants/v3.003/`：「異音自由選」圖樣數據（每套字型一份 `<font>.index.json` 索引 + 分片 `<font>/c<n>.json`，共 61 份）；來源是已發布字型的 COLR 圖層導出，536 組異音 + 491 組預設讀音圖樣已逐組像素比對全過。揀讀音模組以 inline script 形式同時存在於 `index.html` 與 `SPM_Jyutping_Tool.html`，兩份檔案必須保持逐字節一致，改一處要同步另一份。
+- 「朗讀與點讀」模組（2026-12-21 上線）：同樣以 inline script 形式存在於雙生頁頁尾（本機源碼檔 `tts_read_aloud.js` 只存本機、不入倉庫）；以裝置 Web Speech API 語音讀出輸入框文字，「點讀」以 `settings_data.js` 詞表（`words` 與 `priority` 合併）作最長配對分詞；朗讀讀音不跟隨頁面標示讀音（見技術文件第 9.4 節）。
 
 ### 1.4 建置產出與 `.gitignore` 排除項目
 - 產出字型（以 `spm_config.yaml` 的 `project.version` 命名，目前為 `v3.003`）：
