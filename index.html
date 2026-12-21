@@ -323,11 +323,13 @@
     function setPreset(key) {
       if (PRESETS[key]) {
         editorBox.innerText = PRESETS[key];
+        editorBox.dispatchEvent(new Event("input", { bubbles: true }));
         scheduleWrap();
       }
     }
     function clearEditor() {
       editorBox.innerText = "";
+      editorBox.dispatchEvent(new Event("input", { bubbles: true }));
       editorBox.focus();
     }
     function updateWidth() {
@@ -941,7 +943,7 @@
     syncStatus(); syncCleanBox();
   });
   var doneBtn = document.getElementById("spmSheetDone");
-  if (doneBtn) doneBtn.addEventListener("click", closeSheet);
+  if (doneBtn) doneBtn.addEventListener("click", function () { closeSheet(); if (state.pickMode) exitPickMode(); });
 
   editorBox.addEventListener("click", function (e) {
     if (!state.pickMode) return;
