@@ -19,6 +19,7 @@
     .tab-btn.active { background-color: #2563eb; color: #ffffff; }
     .tab-btn.active:hover { background-color: #2563eb; color: #ffffff; }
     #spmVpToggle.spm-on, #spmVpToggle.spm-on:hover { background-color: #2563eb; color: #ffffff; }
+    #spmTtsTap.spm-on, #spmTtsTap.spm-on:hover { background-color: #2563eb; color: #ffffff; }
     .settings-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 640px) { .settings-grid { grid-template-columns: 1fr; } }
     .settings-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; background: #f8fafc; }
@@ -119,6 +120,13 @@
           <button type="button" id="spmVpToggle" class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">更改讀音</button>
           <span id="spmVpStatus" class="hidden text-xs font-medium text-slate-500"></span>
           <button type="button" id="spmVpReset" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 px-2 py-1 rounded cursor-pointer">還原全部</button>
+          <span id="spmTtsWrap" class="inline-flex flex-wrap items-center gap-2">
+          <button type="button" id="spmTtsSpeak" class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">▶ 朗讀</button>
+          <button type="button" id="spmTtsStop" class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">■ 停止</button>
+          <button type="button" id="spmTtsTap" aria-pressed="false" class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">點讀</button>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">選擇語音 <select id="spmTtsVoice" class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg px-2 py-1.5 cursor-pointer"></select></label>
+          <span id="spmTtsStatus" class="text-xs font-medium text-slate-500"></span>
+        </span>
         </div>
         <div id="canvasWrapper" class="fallback-box rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 sm:p-10 transition-colors">
           <div id="editorBox" contenteditable="true" spellcheck="false" lang="zh-HK" class="spm-jyutping-text outline-none min-h-[160px] text-[#232323]" style="font-size: 18px; line-height: 1.9; color: #232323;">匡智紹邦晨輝學校位於香港東涌，秉持「孩子為先」理念，為智障兒童提供教育及宿舍服務。</div>
@@ -1005,5 +1013,236 @@
 
 
   </script>
+<script>
+/* SPM 朗讀及點讀 (read-aloud & tap-read)
+   Device Cantonese voice via the Web Speech API. The speech engine reads the
+   text with its own pronunciation guesses; the page's displayed readings and
+   user-pinned readings are NOT followed (see research note 2026-12-21).
+   UI strings approved by the proofreader, approval #98 (2026-12-21).
+   This file is the local source; the live twins carry the same code inline. */
+(function () {
+  var editorBox = document.getElementById("editorBox");
+  var speakBtn = document.getElementById("spmTtsSpeak");
+  if (!editorBox || !speakBtn) return;
+  var stopBtn = document.getElementById("spmTtsStop");
+  var tapBtn = document.getElementById("spmTtsTap");
+  var voiceSel = document.getElementById("spmTtsVoice");
+  var statusEl = document.getElementById("spmTtsStatus");
+  var hasTTS = ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance !== "undefined");
+  var voice = null, zhVoices = [], tapOn = false;
+
+  function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+  function noVoiceLine() { return "找不到粵語語音（iPhone 請先下載粵語語音）"; }
+  function voiceLine() { return voice ? ("語音：" + voice.name) : noVoiceLine(); }
+  function idleStatus() { setStatus(tapOn ? "點讀模式：按一個字，讀出該字所屬的詞語" : voiceLine()); }
+
+  /* ---------- flattening: token rules identical to the picker's extractText ---------- */
+  function flattenInto(node, tokens) {
+    for (var i = 0; i < node.childNodes.length; i++) {
+      var n = node.childNodes[i];
+      if (n.nodeType === 3) tokens.push({ t: "x", s: n.data });
+      else if (n.nodeName === "BR") tokens.push({ t: "b", s: "\n" });
+      else if (n.nodeType === 1 && n.hasAttribute("data-spm-ch")) tokens.push({ t: "a", s: n.getAttribute("data-spm-ch") });
+      else if (n.nodeType === 1) {
+        if ((n.nodeName === "DIV" || n.nodeName === "P") && tokens.length && tokens[tokens.length - 1].s.slice(-1) !== "\n") tokens.push({ t: "b", s: "\n" });
+        flattenInto(n, tokens);
+      }
+    }
+  }
+  function flattenedText() {
+    var tk = []; flattenInto(editorBox, tk);
+    if (tk.length && tk[tk.length - 1].t === "b") tk.pop(); /* trailing <br>, same as picker */
+    var s = "";
+    for (var i = 0; i < tk.length; i++) s += tk[i].s;
+    return s;
+  }
+
+  /* ---------- caret index: counts pieces with exactly the same rules ---------- */
+  function caretIndex(targetNode, targetOff) {
+    var total = 0, nPieces = 0, lastCh = "", found = -1;
+    function piece(s) { total += s.length; nPieces++; if (s) lastCh = s.slice(-1); }
+    function countSubtree(node) {
+      if (node.nodeType === 3) { piece(node.data); return; }
+      if (node.nodeName === "BR") { piece("\n"); return; }
+      if (node.nodeType === 1 && node.hasAttribute("data-spm-ch")) { piece(node.getAttribute("data-spm-ch")); return; }
+      if (node.nodeType === 1) {
+        if ((node.nodeName === "DIV" || node.nodeName === "P") && nPieces && lastCh !== "\n") piece("\n");
+        for (var i = 0; i < node.childNodes.length; i++) countSubtree(node.childNodes[i]);
+      }
+    }
+    function walk(node, isRoot) {
+      if (found >= 0) return;
+      if (!isRoot && node.nodeType === 1 && (node.nodeName === "DIV" || node.nodeName === "P") && node !== targetNode && nPieces && lastCh !== "\n" && !node.hasAttribute("data-spm-ch")) piece("\n");
+      if (node === targetNode) {
+        if (node.nodeType === 3) { found = total + Math.min(targetOff, node.data.length); return; }
+        if (node.nodeName === "BR" || (node.nodeType === 1 && node.hasAttribute("data-spm-ch"))) { found = total + (targetOff > 0 ? 1 : 0); return; }
+        if (!isRoot && node.nodeType === 1 && (node.nodeName === "DIV" || node.nodeName === "P") && nPieces && lastCh !== "\n") piece("\n");
+        var kids = node.childNodes, upto = Math.min(targetOff, kids.length);
+        for (var j = 0; j < upto; j++) countSubtree(kids[j]);
+        found = total; return;
+      }
+      if (node.nodeType === 3) { piece(node.data); return; }
+      if (node.nodeName === "BR") { piece("\n"); return; }
+      if (node.nodeType === 1 && node.hasAttribute("data-spm-ch")) { piece(node.getAttribute("data-spm-ch")); return; }
+      if (node.nodeType === 1) {
+        for (var i = 0; i < node.childNodes.length; i++) { walk(node.childNodes[i], false); if (found >= 0) return; }
+      }
+    }
+    walk(editorBox, true);
+    return found;
+  }
+  function caretIndexFromPoint(x, y) {
+    var node = null, off = 0, r, p;
+    if (document.caretRangeFromPoint) { r = document.caretRangeFromPoint(x, y); if (!r) return -1; node = r.startContainer; off = r.startOffset; }
+    else if (document.caretPositionFromPoint) { p = document.caretPositionFromPoint(x, y); if (!p) return -1; node = p.offsetNode; off = p.offset; }
+    else return -1;
+    if (!node || !editorBox.contains(node)) return -1;
+    return caretIndex(node, off);
+  }
+
+  /* ---------- word segmentation: longest match over the page's own word lists ---------- */
+  var byFirst = null;
+  function dictBuckets() {
+    if (byFirst) return byFirst;
+    byFirst = {};
+    try {
+      var S = (typeof SPM_SETTINGS !== "undefined") ? SPM_SETTINGS : null;
+      if (S) {
+        [S.words || {}, S.priority || {}].forEach(function (dict) {
+          Object.keys(dict).forEach(function (k) {
+            if (!k) return;
+            var f = k.charAt(0);
+            if (!byFirst[f]) byFirst[f] = [];
+            if (byFirst[f].indexOf(k) < 0) byFirst[f].push(k);
+          });
+        });
+        Object.keys(byFirst).forEach(function (f) { byFirst[f].sort(function (a, b) { return b.length - a.length; }); });
+      }
+    } catch (e) { byFirst = {}; }
+    return byFirst;
+  }
+  function wordAt(text, idx) {
+    if (idx < 0 || idx >= text.length) return "";
+    var buckets = dictBuckets(), pos = 0, n = text.length;
+    while (pos < n) {
+      var cand = buckets[text.charAt(pos)] || [], matched = "";
+      for (var i = 0; i < cand.length; i++) { if (text.substr(pos, cand[i].length) === cand[i]) { matched = cand[i]; break; } }
+      var seg = matched || text.charAt(pos);
+      if (idx >= pos && idx < pos + seg.length) return seg;
+      pos += seg.length;
+    }
+    return "";
+  }
+
+  /* ---------- speaking ---------- */
+  function makeUtter(text) {
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "yue-Hant-HK";
+    u.rate = 0.9;
+    return u;
+  }
+  function chunkText(t) {
+    var out = [], cur = "", i, ch;
+    for (i = 0; i < t.length; i++) {
+      ch = t.charAt(i); cur += ch;
+      if ((("。！？；，、".indexOf(ch) >= 0) || ch === "\n") && cur.length >= 40) { out.push(cur); cur = ""; }
+      else if (cur.length >= 110) { out.push(cur); cur = ""; }
+    }
+    if (cur.trim()) out.push(cur);
+    return out.filter(function (x) { return x.trim().length; });
+  }
+  function speakAll() {
+    if (!hasTTS) { setStatus(noVoiceLine()); return; }
+    var text = "";
+    if (window.SPM_VP && typeof window.SPM_VP.text === "string" && window.SPM_VP.text) text = window.SPM_VP.text;
+    else text = flattenedText();
+    text = text.trim();
+    if (!text) { setStatus("輸入框沒有文字"); return; }
+    speechSynthesis.cancel();
+    var parts = chunkText(text), total = parts.length;
+    parts.forEach(function (part, i) {
+      var u = makeUtter(part);
+      u.onend = u.onerror = function () {
+        if (i === total - 1) idleStatus();
+        else setStatus("朗讀中…（第 " + (i + 2) + "／" + total + " 段）");
+      };
+      speechSynthesis.speak(u);
+    });
+    setStatus("朗讀中…（第 1／" + total + " 段）");
+  }
+  function speakWord(w) {
+    if (!hasTTS) { setStatus(noVoiceLine()); return; }
+    speechSynthesis.cancel();
+    var u = makeUtter(w);
+    u.onend = u.onerror = function () { if (!tapOn) idleStatus(); }; /* in tap mode keep 點讀：「X」 on screen */
+    speechSynthesis.speak(u);
+  }
+
+  /* ---------- tap-read mode ---------- */
+  function setTap(on) {
+    tapOn = !!on;
+    if (tapBtn) {
+      tapBtn.setAttribute("aria-pressed", tapOn ? "true" : "false");
+      tapBtn.classList.toggle("spm-on", tapOn);
+    }
+    editorBox.contentEditable = tapOn ? "false" : "true";
+    idleStatus();
+  }
+  function onEditorTap(e) {
+    if (!tapOn) return;
+    e.preventDefault();
+    var idx = caretIndexFromPoint(e.clientX, e.clientY);
+    if (idx < 0) return;
+    var w = wordAt(flattenedText(), idx);
+    if (!w || !w.trim()) return;
+    setStatus("點讀：「" + w + "」");
+    speakWord(w);
+  }
+
+  /* ---------- voices ---------- */
+  function refreshVoices() {
+    if (!hasTTS) { setStatus(noVoiceLine()); return; }
+    var vs = speechSynthesis.getVoices();
+    zhVoices = vs.filter(function (v) { return /^(yue|zh)/i.test(v.lang || ""); });
+    var keep = voice ? voice.name : "";
+    voiceSel.innerHTML = "";
+    if (!zhVoices.length) {
+      var o = document.createElement("option");
+      o.value = ""; o.textContent = "（未偵測到粵語語音）";
+      voiceSel.appendChild(o);
+      voice = null;
+    } else {
+      zhVoices.forEach(function (v, i) {
+        var op = document.createElement("option");
+        op.value = String(i); op.textContent = v.name + "（" + v.lang + "）";
+        voiceSel.appendChild(op);
+      });
+      var idx = -1, i;
+      for (i = 0; i < zhVoices.length; i++) if (zhVoices[i].name === keep) { idx = i; break; }
+      if (idx < 0) for (i = 0; i < zhVoices.length; i++) if (/^yue/i.test(zhVoices[i].lang)) { idx = i; break; }
+      if (idx < 0) for (i = 0; i < zhVoices.length; i++) if (/zh[-_]HK/i.test(zhVoices[i].lang)) { idx = i; break; }
+      if (idx < 0) idx = 0;
+      voiceSel.value = String(idx);
+      voice = zhVoices[idx];
+    }
+    idleStatus();
+  }
+
+  /* ---------- wiring ---------- */
+  speakBtn.addEventListener("click", speakAll);
+  if (stopBtn) stopBtn.addEventListener("click", function () { if (hasTTS) speechSynthesis.cancel(); idleStatus(); });
+  if (tapBtn) tapBtn.addEventListener("click", function () { setTap(!tapOn); });
+  if (voiceSel) voiceSel.addEventListener("change", function () { voice = zhVoices[Number(voiceSel.value)] || null; idleStatus(); });
+  editorBox.addEventListener("click", onEditorTap);
+  var vpToggle = document.getElementById("spmVpToggle");
+  if (vpToggle) vpToggle.addEventListener("click", function () { if (tapOn) setTap(false); });
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  for (var t = 0; t < tabBtns.length; t++) tabBtns[t].addEventListener("click", function () { if (tapOn) setTap(false); });
+  if (hasTTS) { speechSynthesis.onvoiceschanged = refreshVoices; refreshVoices(); }
+  else setStatus(noVoiceLine());
+
+  window.SPM_TTS = { wordAt: wordAt, flattenedText: flattenedText, caretIndex: caretIndex, chunkText: chunkText, setTap: setTap, isTapOn: function () { return tapOn; } };
+})();
+</script>
 </body>
 </html>
