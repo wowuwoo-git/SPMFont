@@ -5,28 +5,28 @@
 
 ## 通用規則（每件都跟）
 
-- 池分工：建置行 Claude 池；研究搜集同意生成行 Gemini 池。5 小時池逐窗重置 — 每件工拆到一個窗內做得完嘅粒度，做唔完就喺 checkpoint 寫明斷點，下窗接住，唔好塞大工。
+- 池分工：建置行 Claude 池；研究搜集同意生成行 Gemini 池。2026-12-24：Q1–Q3 因 Claude 週池剩餘 0（12-30 21:27 重置），改行 Gemini 池；行工優次 Q1 → Q2 → Q4 → Q3。5 小時池逐窗重置 — 每件工拆到一個窗內做得完嘅粒度，做唔完就喺 checkpoint 寫明斷點，下窗接住，唔好塞大工。
 - 每 15 分鐘寫一次 checkpoint（進度、阻塞、產出路徑）；撞到能力牆即刻喺 checkpoint 標明，唔好靜靜跑。
 - 額度守衛：每週池剩 <25% 停低，喺 checkpoint 報告，唔好硬做。
 - 證據要求：每件完成要喺 checkpoint 寫明產出檔案路徑、測試結果原文數字、分支名同意頭位編號；冇呢啲唔當完成。
 - 生成檔紀律：`variant_words.js`／`settings_data.js`／`colloquial_data.js` 係建置產出，唔准人手改；要改改真源（字典／設定源檔）再行建置。
 - 字型版本紀律：純網頁／CI 功能唔升字型版號（v3.003 維持）；字型本體改動（Q3）另行計，冇 Gate 判語唔好合併。
 
-## Q1（第 7 項）端到端煙霧測試 workflow — Claude 池，建置
+## Q1（第 7 項）端到端煙霧測試 workflow — Gemini 池，建置
 
 - 範圍：起 Playwright 煙霧 workflow（GitHub Actions）：開 GitHub Pages 真站 → 等字型載入 → 用測試文字生成 → 行一次下載動作 → 斷言無主控台錯誤。
 - 次序：先寫 workflow 同測試腳本，喺分支開 PR；本機（Antigravity 環境）先行一次腳本對真站，結果入 checkpoint，先開 PR。
 - 預期產出：workflow 檔、測試腳本、一次真跑紀錄（通過／失敗連原文）。
 - 失敗預案：Pages 載入慢 → 等待條件用字型載入事件唔用固定秒數；下載動作喺無頭環境受限 → 改斷言下載事件觸發同意內容長度，checkpoint 寫明改咗邊步同意點解。
 
-## Q2（第 8 項）CI 生成檔漂移檢查 — Claude 池，建置
+## Q2（第 8 項）CI 生成檔漂移檢查 — Gemini 池，建置
 
 - 範圍：CI 加一步：重新生成 `variant_words.js` 同 `settings_data.js`，同已提交版本比對，唔一致即 FAIL 並喺日誌印差異檔名。
 - 次序：接 Q1 同一分支或獨立分支（checkpoint 寫明）；先喺現行主線行一次生成同比對，確認現行版本零漂移，先加 CI 步，免得一上線就誤報。
 - 預期產出：workflow 改動、零漂移驗證紀錄一次。
 - 失敗預案：生成結果受環境差異影響（行尾／排序）→ 喺 checkpoint 列出差異樣本，等 Gate 定係咪真漂移，唔好自行改生成檔湊齊。
 
-## Q3（第 1 項，Stage A only）完整重起前期 — Claude 池，建置
+## Q3（第 1 項，Stage A only）完整重起前期 — Gemini 池，建置
 
 - 範圍（只做 Stage A，唔做成個重起）：(a) 核實建置環境（Python、fontTools、TW-Kai 四檔、Rime 兩表齊唔齊），結果逐項入 checkpoint；(b) 「併」（bing6）替換規則修法原型：喺分支試起規則令「併發症」入面嘅「併」可替換，行現行驗收腳本睇通過數變化，原型結果同意驗收原文入 checkpoint。
 - 紅線：唔好喺呢一步出新字型版本、唔好改主線、唔好郁已鎖讀音（認命／命運／命硬）。Stage B（成個完整重起）等 Stage A checkpoint 返嚟、Gate 判完先另包開工。
