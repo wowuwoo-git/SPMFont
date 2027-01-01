@@ -2,7 +2,7 @@
 
 * **開發單位**：學校
 * **專案顧問**：校長、言語治療師、教育心理學家
-* **系統開發**：wowuwoo
+* **系統開發**：老闆
 * **線上測試與下載平台**：`https://spmfont.wowuwoo.com/`
 * **GitHub 開源倉庫**：`https://github.com/wowuwoo-git/SPMFont`
 * **文件版本**：`v3.003`
@@ -232,7 +232,7 @@ reading_classifications:
   撈汁: [0, lou1, laau1, 約定俗成]
 ```
 
-欄位依次為：字在詞中的位置（由 0 起）、俗讀（連聲調）、標準讀音（連聲調）、分類。加入規則（硬性，wowuwoo 2026-12-18 定準則）：分類「俗讀」只限《廣州話正音字典》有〈俗〉標記者，須逐組查考定案；「自然讀音／約定俗成」要有字典出處支持先可加入；未查證不入。改完後執行 `python build_colloquial_data.py` 重新產生 `colloquial_data.js`（完整建置 `build_spm_jyutping.py` 亦會自動產生同一檔案）；`tests/audit_dict.py` 第 [8] 項會核對每條分類與 `settings_data.js` 的實際讀音、位置及標準讀音是否吻合，不符即報錯。
+欄位依次為：字在詞中的位置（由 0 起）、俗讀（連聲調）、標準讀音（連聲調）、分類。加入規則（硬性，老闆 2026-12-18 定準則）：分類「俗讀」只限《廣州話正音字典》有〈俗〉標記者，須逐組查考定案；「自然讀音／約定俗成」要有字典出處支持先可加入；未查證不入。改完後執行 `python build_colloquial_data.py` 重新產生 `colloquial_data.js`（完整建置 `build_spm_jyutping.py` 亦會自動產生同一檔案）；`tests/audit_dict.py` 第 [8] 項會核對每條分類與 `settings_data.js` 的實際讀音、位置及標準讀音是否吻合，不符即報錯。
 
 ---
 

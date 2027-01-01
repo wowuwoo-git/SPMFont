@@ -1,6 +1,6 @@
 # SPM粵拼字型系統：日常維護、建置與 GitHub 發布操作手冊
 
-* **適用對象**：系統維護教師（wowuwoo）及學校技術支援團隊
+* **適用對象**：系統維護教師（老闆）及學校技術支援團隊
 * **專案資料夾**：`C:\Users\wowuw\OneDrive\Desktop\SchoolFont`
 * **線上測試與下載網址**：`https://spmfont.wowuwoo.com/`
 * **適用版本**：`v3.003` 及後續版本

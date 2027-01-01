@@ -3,7 +3,7 @@
 SPMJyutping 雙色粵拼字型生成腳本（外部 YAML 設定檔驅動 + 漢字標準結構組字版）
 開發單位：學校
 顧問：校長、言語治療隊
-開發人員：wowuwoo
+開發人員：老闆
 版本：v2.800
 開發日期：2026年12月3日
 
@@ -1237,7 +1237,7 @@ def build_standalone_iphone_html(cfg, font_paths):
     </div>
     <div id="box" class="spm" contenteditable="true">學校位於香港東涌，秉持「孩子為先」理念，為智障兒童提供教育及宿舍服務。</div>
   </div>
-  <footer>開發單位：學校｜顧問：校長、言語治療隊<br />開發人員：wowuwoo｜版本：v{ver}｜開發日期：2026年12月3日</footer>
+  <footer>開發單位：學校｜顧問：校長、言語治療隊<br />開發人員：老闆｜版本：v{ver}｜開發日期：2026年12月3日</footer>
   <script>
     function setMode(fontName, btnId, defaultColor) {{
       const box = document.getElementById('box');
